@@ -1,0 +1,781 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>MYP — AIS & Web Dev</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@400;500;600;700&family=Inter:wght@400;500&family=Space+Mono&display=swap" rel="stylesheet" />
+  <style>
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+    :root {
+      --bg:        #1C1C1C;
+      --surface:   #252525;
+      --surface2:  #2F2F2F;
+      --border:    #3A3A3A;
+      --text:      #E8E2D9;
+      --muted:     #A09A93;
+      --accent:    #C9B99A;
+      --accent2:   #8FA89C;
+      --radius-btn: 999px;
+      --radius-card: 14px;
+    }
+
+    html { scroll-behavior: smooth; }
+
+    body {
+      background: var(--bg);
+      color: var(--text);
+      font-family: 'Inter', sans-serif;
+      font-size: 16px;
+      line-height: 1.6;
+      min-height: 100vh;
+    }
+
+    /* ── NAV ── */
+    nav {
+      position: fixed; top: 0; left: 0; right: 0; z-index: 100;
+      display: flex; align-items: center; justify-content: space-between;
+      padding: 18px 48px;
+      background: rgba(28,28,28,0.85);
+      backdrop-filter: blur(12px);
+      border-bottom: 1px solid var(--border);
+    }
+
+    .logo {
+      font-family: 'Space Grotesk', sans-serif;
+      font-weight: 700;
+      font-size: 1.15rem;
+      letter-spacing: -0.02em;
+      color: var(--text);
+      text-decoration: none;
+      display: flex; align-items: center; gap: 10px;
+    }
+
+    .logo-mark {
+      width: 34px; height: 34px;
+      background: var(--accent);
+      border-radius: 8px;
+      display: flex; align-items: center; justify-content: center;
+      font-family: 'Space Mono', monospace;
+      font-size: 0.8rem;
+      color: #1C1C1C;
+      font-weight: 700;
+    }
+
+    .nav-links {
+      display: flex; align-items: center; gap: 8px;
+      list-style: none;
+    }
+
+    .nav-links a {
+      text-decoration: none;
+      color: var(--muted);
+      font-size: 0.88rem;
+      font-family: 'Space Grotesk', sans-serif;
+      font-weight: 500;
+      padding: 7px 16px;
+      border-radius: var(--radius-btn);
+      transition: color 0.2s, background 0.2s;
+    }
+
+    .nav-links a:hover { color: var(--text); background: var(--surface2); }
+
+    .nav-cta {
+      background: var(--accent) !important;
+      color: #1C1C1C !important;
+      font-weight: 600 !important;
+    }
+    .nav-cta:hover { opacity: 0.88; background: var(--accent) !important; }
+
+    /* ── HERO ── */
+    #home {
+      min-height: 100vh;
+      display: flex; flex-direction: column;
+      justify-content: center; align-items: flex-start;
+      padding: 120px 48px 80px;
+      position: relative; overflow: hidden;
+    }
+
+    .hero-inner {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 48px;
+      width: 100%;
+      position: relative; z-index: 1;
+    }
+
+    .hero-image-wrap {
+      flex-shrink: 0;
+      width: 340px; height: 400px;
+      border-radius: 20px;
+      border: 2px solid var(--border);
+      overflow: hidden;
+      position: relative;
+      background: var(--surface2);
+    }
+
+    /* ↓↓ YOUR PHOTO GOES HERE ↓↓
+       Replace the src="" below with your image path, e.g. src="photo.jpg"
+       The image fills the box and is centered — adjust object-position if needed */
+    .hero-image-wrap img {
+      width: 100%; height: 100%;
+      object-fit: cover;
+      object-position: center top;
+      display: block;
+     transform: scale(0.9); /* 80% size */
+     border-radius: 5%;
+    }
+
+    .hero-image-glow {
+      position: absolute; inset: 0;
+      background: linear-gradient(160deg, rgba(201,185,154,0.08), transparent 60%);
+      pointer-events: none;
+    }
+
+    @media (max-width: 900px) {
+      .hero-inner { flex-direction: column-reverse; align-items: flex-start; }
+      .hero-image-wrap { width: 100%; max-width: 320px; height: 320px; }
+    }
+
+    .hero-grid-bg {
+      position: absolute; inset: 0; z-index: 0;
+      background-image:
+        linear-gradient(var(--border) 1px, transparent 1px),
+        linear-gradient(90deg, var(--border) 1px, transparent 1px);
+      background-size: 48px 48px;
+      opacity: 0.25;
+      mask-image: radial-gradient(ellipse 80% 80% at 50% 50%, black 20%, transparent 100%);
+    }
+
+    .hero-content { position: relative; z-index: 1; max-width: 700px; }
+
+    .hero-eyebrow {
+      display: inline-flex; align-items: center; gap: 8px;
+      font-family: 'Space Mono', monospace;
+      font-size: 0.78rem;
+      color: var(--accent);
+      background: rgba(201,185,154,0.1);
+      border: 1px solid rgba(201,185,154,0.25);
+      padding: 5px 14px;
+      border-radius: var(--radius-btn);
+      margin-bottom: 28px;
+      letter-spacing: 0.04em;
+    }
+
+    .hero-eyebrow::before {
+      content: '';
+      width: 6px; height: 6px;
+      border-radius: 50%;
+      background: var(--accent);
+      animation: blink 1.8s ease-in-out infinite;
+    }
+
+    @keyframes blink { 0%,100% { opacity:1 } 50% { opacity:0.2 } }
+
+    .hero-name {
+      font-family: 'Space Grotesk', sans-serif;
+      font-size: clamp(2.6rem, 6vw, 4.8rem);
+      font-weight: 700;
+      letter-spacing: -0.03em;
+      line-height: 1.05;
+      margin-bottom: 20px;
+    }
+
+    .hero-name span { color: var(--accent); }
+
+    .terminal-line {
+      font-family: 'Space Mono', monospace;
+      font-size: clamp(0.85rem, 2vw, 1.05rem);
+      color: var(--muted);
+      margin-bottom: 36px;
+      min-height: 1.6em;
+    }
+
+    .terminal-line::before { content: '> '; color: var(--accent2); }
+
+    .cursor {
+      display: inline-block;
+      width: 2px; height: 1em;
+      background: var(--accent);
+      margin-left: 2px;
+      vertical-align: middle;
+      animation: blink 0.9s step-end infinite;
+    }
+
+    .hero-desc {
+      font-size: 1.05rem;
+      color: var(--muted);
+      max-width: 520px;
+      line-height: 1.75;
+      margin-bottom: 44px;
+    }
+
+    .btn-group { display: flex; gap: 12px; flex-wrap: wrap; }
+
+    .btn {
+      display: inline-flex; align-items: center; gap: 8px;
+      font-family: 'Space Grotesk', sans-serif;
+      font-weight: 600;
+      font-size: 0.92rem;
+      padding: 12px 24px;
+      border-radius: var(--radius-btn);
+      text-decoration: none;
+      border: none; cursor: pointer;
+      transition: transform 0.15s, opacity 0.15s, box-shadow 0.15s;
+    }
+
+    .btn:hover { transform: translateY(-2px); }
+    .btn:active { transform: translateY(0); }
+
+    .btn-primary {
+      background: var(--accent);
+      color: #1C1C1C;
+      box-shadow: 0 4px 20px rgba(201,185,154,0.25);
+    }
+    .btn-primary:hover { box-shadow: 0 6px 28px rgba(201,185,154,0.35); }
+
+    .btn-ghost {
+      background: transparent;
+      color: var(--text);
+      border: 1px solid var(--border);
+    }
+    .btn-ghost:hover { background: var(--surface2); border-color: var(--muted); }
+
+    /* ── SECTION SHARED ── */
+    section { padding: 100px 48px; }
+
+    .section-eyebrow {
+      font-family: 'Space Mono', monospace;
+      font-size: 0.75rem;
+      color: var(--accent);
+      letter-spacing: 0.1em;
+      text-transform: uppercase;
+      margin-bottom: 14px;
+    }
+
+    .section-title {
+      font-family: 'Space Grotesk', sans-serif;
+      font-size: clamp(1.8rem, 4vw, 2.8rem);
+      font-weight: 700;
+      letter-spacing: -0.025em;
+      line-height: 1.15;
+      margin-bottom: 48px;
+    }
+
+    /* ── ABOUT ── */
+    #about {
+      background: var(--surface);
+      border-top: 1px solid var(--border);
+      border-bottom: 1px solid var(--border);
+    }
+
+    .about-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 64px;
+      align-items: start;
+      max-width: 1000px;
+    }
+
+    .about-text p {
+      color: var(--muted);
+      line-height: 1.8;
+      margin-bottom: 18px;
+      font-size: 0.97rem;
+    }
+
+    .about-text p strong { color: var(--text); font-weight: 500; }
+
+    .about-cards { display: flex; flex-direction: column; gap: 14px; }
+
+    .info-card {
+      background: var(--surface2);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-card);
+      padding: 18px 22px;
+      display: flex; align-items: flex-start; gap: 14px;
+    }
+
+    .info-icon {
+      font-size: 1.3rem;
+      flex-shrink: 0;
+      margin-top: 2px;
+    }
+
+    .info-label {
+      font-family: 'Space Mono', monospace;
+      font-size: 0.7rem;
+      color: var(--accent);
+      letter-spacing: 0.08em;
+      text-transform: uppercase;
+      margin-bottom: 4px;
+    }
+
+    .info-value {
+      font-family: 'Space Grotesk', sans-serif;
+      font-size: 0.95rem;
+      font-weight: 500;
+      color: var(--text);
+    }
+
+    .tags { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 28px; }
+
+    .tag {
+      font-family: 'Space Mono', monospace;
+      font-size: 0.75rem;
+      color: var(--muted);
+      background: var(--surface2);
+      border: 1px solid var(--border);
+      padding: 5px 13px;
+      border-radius: var(--radius-btn);
+      transition: color 0.2s, border-color 0.2s;
+    }
+    .tag:hover { color: var(--accent); border-color: rgba(201,185,154,0.4); }
+
+    /* ── PROJECTS ── */
+    #projects { max-width: none; }
+
+    .projects-header {
+      display: flex; justify-content: space-between;
+      align-items: flex-end; margin-bottom: 48px;
+      flex-wrap: wrap; gap: 20px;
+    }
+
+    .projects-header .section-title { margin-bottom: 0; }
+
+    .projects-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(320px, 1fr));
+      gap: 20px;
+    }
+
+    .project-card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-card);
+      padding: 28px;
+      display: flex; flex-direction: column;
+      gap: 14px;
+      transition: border-color 0.2s, transform 0.2s;
+      position: relative; overflow: hidden;
+    }
+
+    .project-card::before {
+      content: '';
+      position: absolute; top: 0; left: 0; right: 0;
+      height: 2px;
+      background: linear-gradient(90deg, var(--accent), var(--accent2));
+      opacity: 0;
+      transition: opacity 0.2s;
+    }
+
+    .project-card:hover {
+      border-color: rgba(201,185,154,0.35);
+      transform: translateY(-4px);
+    }
+    .project-card:hover::before { opacity: 1; }
+
+    .project-top {
+      display: flex; justify-content: space-between; align-items: flex-start;
+    }
+
+    .project-icon {
+      width: 44px; height: 44px;
+      background: var(--surface2);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      display: flex; align-items: center; justify-content: center;
+      font-size: 1.3rem;
+    }
+
+    .project-links { display: flex; gap: 8px; }
+
+    .icon-btn {
+      width: 32px; height: 32px;
+      border-radius: 50%;
+      background: var(--surface2);
+      border: 1px solid var(--border);
+      display: flex; align-items: center; justify-content: center;
+      text-decoration: none;
+      color: var(--muted);
+      font-size: 0.85rem;
+      transition: color 0.2s, border-color 0.2s;
+    }
+    .icon-btn:hover { color: var(--text); border-color: var(--muted); }
+
+    .project-name {
+      font-family: 'Space Grotesk', sans-serif;
+      font-weight: 600;
+      font-size: 1.1rem;
+      color: var(--text);
+    }
+
+    .project-desc {
+      font-size: 0.9rem;
+      color: var(--muted);
+      line-height: 1.7;
+      flex: 1;
+    }
+
+    .project-stack { display: flex; flex-wrap: wrap; gap: 6px; margin-top: auto; }
+
+    .stack-tag {
+      font-family: 'Space Mono', monospace;
+      font-size: 0.7rem;
+      color: var(--accent2);
+      background: rgba(143,168,156,0.1);
+      border: 1px solid rgba(143,168,156,0.2);
+      padding: 3px 10px;
+      border-radius: var(--radius-btn);
+    }
+
+    /* ── FOOTER ── */
+    footer {
+      padding: 48px;
+      border-top: 1px solid var(--border);
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 20px;
+    }
+
+    .footer-left {
+      font-family: 'Space Mono', monospace;
+      font-size: 0.78rem;
+      color: var(--muted);
+    }
+
+    .footer-links { display: flex; gap: 20px; }
+    .footer-links a {
+      font-size: 0.85rem;
+      color: var(--muted);
+      text-decoration: none;
+      font-family: 'Space Grotesk', sans-serif;
+      transition: color 0.2s;
+    }
+    .footer-links a:hover { color: var(--accent); }
+
+    /* ── DIVIDER ── */
+    .divider {
+      height: 1px;
+      background: linear-gradient(90deg, transparent, var(--border), transparent);
+      margin: 0 48px;
+    }
+
+    /* ── SCROLL REVEAL ── */
+    .reveal {
+      opacity: 0;
+      transform: translateY(24px);
+      transition: opacity 0.55s ease, transform 0.55s ease;
+    }
+    .reveal.visible { opacity: 1; transform: none; }
+
+    /* ── RESPONSIVE ── */
+    @media (max-width: 768px) {
+      nav { padding: 16px 20px; }
+      .nav-links { display: none; }
+      #home, section, footer { padding-left: 20px; padding-right: 20px; }
+      .about-grid { grid-template-columns: 1fr; gap: 40px; }
+      .divider { margin: 0 20px; }
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+      .reveal { transition: none; }
+      .btn:hover { transform: none; }
+    }
+  </style>
+</head>
+<body>
+
+  <!-- NAV -->
+  <nav>
+    <a href="#home" class="logo">
+      <div class="logo-mark">MYP</div>
+      MIKO YAN PEPITO
+    </a>
+    <ul class="nav-links">
+      <li><a href="#home">Home</a></li>
+      <li><a href="#about">About</a></li>
+      <li><a href="#projects">Projects</a></li>
+      <li><a href="mikopepito09@gmail.com" class="nav-cta">Contact me</a></li>
+    </ul>
+  </nav>
+
+  <!-- HOME / HERO -->
+  <section id="home">
+    <div class="hero-grid-bg"></div>
+    <div class="hero-inner">
+    <div class="hero-content">
+      <div class="hero-eyebrow">Hustler &amp; Tambay</div>
+      <h1 class="hero-name">
+        Hi, I'm <span>Miko Yan Pepito</span>.<br />I build things for the web.
+      </h1>
+      <p class="terminal-line" id="terminal-text"><span class="cursor"></span></p>
+      <p class="hero-desc">
+        BS Accounting Information Systems student by day, vibe coder by night.
+        I use AI as a co-pilot to ship real projects — clean UIs, useful tools,
+        and a whole lot of learning along the way.
+      </p>
+      <div class="btn-group">
+        <a href="#projects" class="btn btn-primary">See my work</a>
+        <a href="#about" class="btn btn-ghost">About me</a>
+      </div>
+    </div><!-- end .hero-content -->
+
+    <!-- ↓↓ YOUR PHOTO — right side of hero ↓↓
+         Replace src="" with your image file, e.g. src="photo.jpg"
+         Make sure the image file is in the same folder as this HTML file.
+         Tip: a vertical/portrait shot works best here (it fills the box nicely) -->
+    <div class="hero-image-wrap">
+      <img src="image/okim.JPEG" alt="Miko Pepito" />
+      <div class="hero-image-glow"></div>
+    </div>
+
+    </div><!-- end .hero-inner -->
+  </section>
+
+  <div class="divider"></div>
+
+  <!-- ABOUT -->
+  <section id="about">
+    <div class="reveal">
+      <p class="section-eyebrow">// about me</p>
+      <h2 class="section-title">The person behind the code.</h2>
+    </div>
+    <div class="about-grid reveal">
+      <div class="about-text">
+        <p>
+          I'm a <strong>22-year-old freshman</strong> taking Bachelor of Science in
+          <strong>Accounting Information Systems</strong> — a degree that sits right
+          at the intersection of finance and tech, which honestly describes me pretty well.
+        </p>
+        <p>
+          I got into web development through curiosity and stayed for the craft.
+          My style is <strong>vibe coding</strong> — I pair my own stock knowledge
+          with AI tools to design, prototype, and ship projects faster than
+          I'd be able to alone.
+        </p>
+        <p>
+          I care about making things that actually work and look good doing it.
+          Still learning, always building.
+        </p>
+        <div class="tags">
+          <span class="tag">HTML / CSS</span>
+          <span class="tag">JavaScript</span>
+          <span class="tag">Java</span>
+          <span class="tag">Accounting</span>
+          <span class="tag">AI-assisted dev</span>
+          <!---<span class="tag">UI/UX</span>-->
+         <!--- <span class="tag">Figma</span>-->
+          <!---<span class="tag">Git</span>-->
+        </div>
+      </div>
+      <div class="about-cards">
+        <div class="info-card">
+          <div class="info-icon">🎓</div>
+          <div>
+            <div class="info-label">Degree</div>
+            <div class="info-value">BS Accounting Information Systems</div>
+          </div>
+        </div>
+        <div class="info-card">
+          <div class="info-icon">📍</div>
+          <div>
+            <div class="info-label">Location</div>
+            <div class="info-value">Quezon City, Philippines</div>
+          </div>
+        </div>
+        <div class="info-card">
+          <div class="info-icon">⚡</div>
+          <div>
+            <div class="info-label">Dev style</div>
+            <div class="info-value">Vibe Coder — AI-assisted + stock knowledge</div>
+          </div>
+        </div>
+        <div class="info-card">
+          <div class="info-icon">🔭</div>
+          <div>
+            <div class="info-label">Currently</div>
+            <div class="info-value">1st year college student &amp; building self used projects</div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- PROJECTS -->
+  <section id="projects">
+    <div class="projects-header reveal">
+      <div>
+        <p class="section-eyebrow">// projects</p>
+        <h2 class="section-title">Things I've built.</h2>
+      </div>
+      <a href="#" class="btn btn-ghost">View all on GitHub</a>
+    </div>
+    <div class="projects-grid">
+
+      <!-- Project 1 -->
+      <div class="project-card reveal">
+        <div class="project-top">
+          <div class="project-icon">💰</div>
+          <div class="project-links">
+            <a href="#" class="icon-btn" title="GitHub">⌥</a>
+            <a href="expenses.html" class="icon-btn" title="Live demo">↗</a>
+          </div>
+        </div>
+        <div class="project-name">Expense Tracker</div>
+        <p class="project-desc">
+          A personal finance tracker with categorized spending, budget left,
+          and a clean dashboard. Built to actually use personally, not just to show.
+        </p>
+        <div class="project-stack">
+          <span class="stack-tag">HTML</span>
+          <span class="stack-tag">CSS</span>
+          <span class="stack-tag">JavaScript</span>
+          <span class="stack-tag">localStorage</span>
+        </div>
+      </div>
+
+      <!-- Project 2 -->
+      <div class="project-card reveal">
+        <div class="project-top">
+          <div class="project-icon">📋</div>
+          <div class="project-links">
+            <a href="#" class="icon-btn" title="GitHub">⌥</a>
+            <a href="studyplanner.html" class="icon-btn" title="Live demo">↗</a>
+          </div>
+        </div>
+        <div class="project-name">Study Planner App</div>
+        <p class="project-desc">
+          A task and schedule manager designed specifically for college students —
+          subject-based to-do lists, deadline alerts, and a focus timer built in.
+        </p>
+        <div class="project-stack">
+          <span class="stack-tag">React</span>
+          <span class="stack-tag">Tailwind</span>
+          <span class="stack-tag">Vite</span>
+        </div>
+      </div>
+
+      <!-- Project 3 -->
+      <div class="project-card reveal">
+        <div class="project-top">
+          <div class="project-icon">🧾</div>
+          <div class="project-links">
+            <a href="#" class="icon-btn" title="GitHub">⌥</a>
+            <a href="invoice.html" class="icon-btn" title="Live demo">↗</a>
+          </div>
+        </div>
+        <div class="project-name">Invoice Generator</div>
+        <p class="project-desc">
+          A lightweight web tool to generate and export clean invoices as PDFs.
+          Practical project that blends my AIS knowledge with frontend skills.
+        </p>
+        <div class="project-stack">
+          <span class="stack-tag">HTML</span>
+          <span class="stack-tag">JS</span>
+          <span class="stack-tag">jsPDF</span>
+        </div>
+      </div>
+
+      <!-- Project 4 -->
+      <div class="project-card reveal">
+        <div class="project-top">
+          <div class="project-icon">🤖</div>
+          <div class="project-links">
+            <a href="#" class="icon-btn" title="GitHub">⌥</a>
+            <a href="#" class="icon-btn" title="Live demo">↗</a>
+          </div>
+        </div>
+        <div class="project-name">AI Chat UI Clone</div>
+        <p class="project-desc">
+          A custom front-end for interacting with an LLM API. Clean message bubbles,
+          streaming responses, and a dark theme — built to understand how AI UX works.
+        </p>
+        <div class="project-stack">
+          <span class="stack-tag">React</span>
+          <span class="stack-tag">API</span>
+          <span class="stack-tag">CSS</span>
+        </div>
+      </div>
+
+      <!-- Project 5 — Add yours -->
+      <div class="project-card reveal" style="border-style: dashed; opacity: 0.55;">
+        <div class="project-top">
+          <div class="project-icon">＋</div>
+        </div>
+        <div class="project-name" style="color: var(--muted);">Your next project</div>
+        <p class="project-desc">
+          Something you're currently building or planning. Keep shipping.
+        </p>
+        <div class="project-stack">
+          <span class="stack-tag">coming soon</span>
+        </div>
+      </div>
+
+    </div>
+  </section>
+
+  <!-- FOOTER -->
+  <div class="divider"></div>
+  <footer>
+    <div class="footer-left">
+      © 2025 Your Name &nbsp;·&nbsp; Built with curiosity &amp; AI
+    </div>
+    <div class="footer-links">
+      <a href="#">GitHub</a>
+      <a href="#">LinkedIn</a>
+      <a href="#">Twitter/X</a>
+      <a href="mailto:you@email.com">Email</a>
+    </div>
+  </footer>
+
+  <script>
+    // Terminal typewriter
+    const phrases = [
+      'BS Accounting Information Systems, Year 1',
+      'Web developer & vibe coder',
+      'Building useful things with AI',
+      'Open to collabs & freelance work',
+    ];
+    let pi = 0, ci = 0, deleting = false;
+    const el = document.getElementById('terminal-text');
+
+    function type() {
+      const phrase = phrases[pi];
+      if (!deleting) {
+        ci++;
+        el.innerHTML = phrase.slice(0, ci) + '<span class="cursor"></span>';
+        if (ci === phrase.length) {
+          deleting = true;
+          setTimeout(type, 1800);
+          return;
+        }
+        setTimeout(type, 55);
+      } else {
+        ci--;
+        el.innerHTML = phrase.slice(0, ci) + '<span class="cursor"></span>';
+        if (ci === 0) {
+          deleting = false;
+          pi = (pi + 1) % phrases.length;
+          setTimeout(type, 400);
+          return;
+        }
+        setTimeout(type, 28);
+      }
+    }
+    setTimeout(type, 600);
+
+    // Scroll reveal
+    const observer = new IntersectionObserver(entries => {
+      entries.forEach(e => { if (e.isIntersecting) { e.target.classList.add('visible'); } });
+    }, { threshold: 0.12 });
+    document.querySelectorAll('.reveal').forEach(el => observer.observe(el));
+  </script>
+</body>
+</html>

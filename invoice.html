@@ -1,0 +1,394 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>NEXPOS v2</title>
+
+<link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@400;500;700&family=Space+Mono:wght@400;700&display=swap" rel="stylesheet">
+
+<style>
+:root{
+  --bg:#1C1C1C;
+  --card:#262626;
+  --text:#E8E2D9;
+  --accent:#C9B99A;
+  --border:#3A3A3A;
+}
+
+*{box-sizing:border-box;margin:0;padding:0;font-family:"Space Grotesk";}
+
+body{
+  background:var(--bg);
+  color:var(--text);
+  padding:15px;
+}
+
+h1{font-size:20px;margin-bottom:10px;}
+
+.grid{
+  display:grid;
+  grid-template-columns:1fr 1fr;
+  gap:15px;
+}
+
+.panel{
+  background:var(--card);
+  border:1px solid var(--border);
+  border-radius:15px;
+  padding:15px;
+}
+
+/* INPUTS */
+input{
+  width:100%;
+  padding:10px;
+  margin:5px 0;
+  border-radius:999px;
+  border:1px solid var(--border);
+  background:#1a1a1a;
+  color:var(--text);
+}
+
+button{
+  padding:10px 14px;
+  border-radius:999px;
+  border:none;
+  margin:5px 3px;
+  cursor:pointer;
+}
+
+.primary{background:var(--accent);color:#000;}
+.secondary{background:transparent;border:1px solid var(--accent);color:var(--accent);}
+
+/* RECEIPT 80MM */
+.receipt{
+  width:280px;
+  margin:auto;
+  background:#fff;
+  color:#000;
+  padding:15px;
+  font-family:"Space Mono";
+  font-size:12px;
+  line-height:1.4;
+}
+
+.center{text-align:center;}
+.line{border-top:1px dashed #000;margin:8px 0;}
+
+.item{
+  display:flex;
+  justify-content:space-between;
+}
+
+.small{font-size:11px;color:#333;}
+
+@media(max-width:900px){
+  .grid{grid-template-columns:1fr;}
+}
+</style>
+</head>
+
+<body>
+
+<h1>🏪 NEXPOS v2 Production POS</h1>
+
+<div class="grid">
+
+<!-- CASHIER -->
+<div class="panel">
+
+<h3>Cashier Panel</h3>
+
+<input id="itemName" placeholder="Item name">
+<input id="itemPrice" type="number" placeholder="Price">
+
+<button class="primary" onclick="addItem()">Add Item</button>
+<button class="secondary" onclick="checkout()">Checkout</button>
+
+<h3>Cart</h3>
+<div id="cart"></div>
+
+<h3>Total: ₱<span id="total">0</span></h3>
+
+<hr>
+
+<h3>Cash Control</h3>
+<button class="secondary" onclick="cashIn()">Cash In</button>
+<button class="secondary" onclick="cashOut()">Cash Out</button>
+
+<p>Balance: ₱<span id="cashBalance">0</span></p>
+
+<hr>
+
+<h3>Reports</h3>
+<button class="secondary" onclick="showToday()">Today Sales</button>
+<button class="secondary" onclick="showAll()">All Sales</button>
+
+<div id="report"></div>
+
+</div>
+
+<!-- RECEIPT -->
+<div class="panel">
+
+<h3>Receipt Preview</h3>
+
+<div class="receipt" id="receipt">
+
+<div class="center">
+<h3>NEXPOS STORE</h3>
+<p class="small">Official Receipt</p>
+</div>
+
+<div class="line"></div>
+
+<p>Receipt #: <span id="rno"></span></p>
+<p>Date: <span id="rdate"></span></p>
+
+<div class="line"></div>
+
+<div id="receiptItems"></div>
+
+<div class="line"></div>
+
+<p>Total: ₱<span id="rtotal">0</span></p>
+
+<div class="line"></div>
+
+<div class="center">
+<p>GCASH PAYMENT</p>
+<img width="120" src="https://api.qrserver.com/v1/create-qr-code/?size=120x120&data=GCASH-PAYMENT" />
+<p class="small">Scan to Pay</p>
+</div>
+
+<div class="line"></div>
+
+<div class="center small">
+<p>Thank you for shopping!</p>
+</div>
+
+</div>
+
+<button class="primary" onclick="printReceipt()">Print</button>
+<button class="secondary" onclick="reprintLast()">Reprint Last</button>
+
+</div>
+
+</div>
+
+<script>
+
+let cart = [];
+let receiptNo = Number(localStorage.getItem("receiptNo") || 1000);
+
+let sales = JSON.parse(localStorage.getItem("sales") || "[]");
+let cash = Number(localStorage.getItem("cash") || 0);
+
+function addItem(){
+  const name = document.getElementById("itemName").value;
+  const price = Number(document.getElementById("itemPrice").value);
+
+  if(!name || price <= 0) return;
+
+  cart.push({name, price});
+
+  document.getElementById("itemName").value = "";
+  document.getElementById("itemPrice").value = "";
+
+  renderCart();
+}
+
+function renderCart(){
+  let html = "";
+  let total = 0;
+
+  cart.forEach((c,i)=>{
+    total += c.price;
+    html += `<p>${c.name} - ₱${c.price} 
+    <button onclick="removeItem(${i})">X</button></p>`;
+  });
+
+  document.getElementById("cart").innerHTML =
+    cart.length ? html : "<p>No items</p>";
+
+  document.getElementById("total").innerText = total;
+
+  updateReceipt(total);
+}
+
+function removeItem(i){
+  cart.splice(i,1);
+  renderCart();
+}
+
+function updateReceipt(total){
+
+  const now = new Date();
+
+  document.getElementById("rno").innerText = receiptNo;
+  document.getElementById("rdate").innerText = now.toLocaleString();
+
+  let html = "";
+
+  cart.forEach(c=>{
+    html += `
+      <div class="item">
+        <span>${c.name}</span>
+        <span>₱${c.price}</span>
+      </div>
+    `;
+  });
+
+  document.getElementById("receiptItems").innerHTML = html;
+  document.getElementById("rtotal").innerText = total;
+}
+
+/* CHECKOUT (PRODUCTION LOGIC) */
+function checkout(){
+
+  if(cart.length === 0){
+    alert("Cart is empty");
+    return;
+  }
+
+  let total = Number(document.getElementById("total").innerText);
+
+  let sale = {
+    receipt: receiptNo,
+    items: cart,
+    total: total,
+    date: new Date().toISOString()
+  };
+
+  sales.push(sale);
+  localStorage.setItem("sales", JSON.stringify(sales));
+
+  receiptNo++;
+  localStorage.setItem("receiptNo", receiptNo);
+
+  cash += total;
+  localStorage.setItem("cash", cash);
+
+  cart = [];
+  renderCart();
+
+  alert("Transaction Completed");
+}
+
+/* CASH CONTROL */
+function cashIn(){
+  let amt = Number(prompt("Cash In Amount"));
+  if(!amt) return;
+  cash += amt;
+  localStorage.setItem("cash", cash);
+  updateCash();
+}
+
+function cashOut(){
+  let amt = Number(prompt("Cash Out Amount"));
+  if(!amt) return;
+  cash -= amt;
+  localStorage.setItem("cash", cash);
+  updateCash();
+}
+
+function updateCash(){
+  document.getElementById("cashBalance").innerText = cash;
+}
+
+/* REPORTS */
+function showToday(){
+
+  let today = new Date().toDateString();
+
+  let todaySales = sales.filter(s =>
+    new Date(s.date).toDateString() === today
+  );
+
+  renderReport(todaySales, "TODAY SALES");
+}
+
+function showAll(){
+  renderReport(sales, "ALL SALES");
+}
+
+function renderReport(data,title){
+
+  let total = 0;
+  let html = `<h4>${title}</h4>`;
+
+  data.forEach(s=>{
+    total += s.total;
+    html += `<p>#${s.receipt} - ₱${s.total}</p>`;
+  });
+
+  html += `<hr><p>Total: ₱${total}</p>`;
+
+  document.getElementById("report").innerHTML = html;
+}
+
+/* PRINT */
+function printReceipt(){
+  const w = window.open("", "", "width=400,height=600");
+
+  w.document.write(`
+    <html>
+    <head>
+    <style>
+      body{font-family:monospace;padding:10px;}
+    </style>
+    </head>
+    <body>
+      ${document.getElementById("receipt").innerHTML}
+      <script>
+        window.onload=()=>{
+          window.print();
+          window.onafterprint=()=>window.close();
+        }
+      <\/script>
+    </body>
+    </html>
+  `);
+
+  w.document.close();
+}
+
+/* REPRINT */
+function reprintLast(){
+  if(sales.length === 0) return alert("No sales");
+
+  let last = sales[sales.length - 1];
+
+  let w = window.open("", "", "width=400,height=600");
+
+  let items = "";
+
+  last.items.forEach(i=>{
+    items += `<div>${i.name} - ₱${i.price}</div>`;
+  });
+
+  w.document.write(`
+    <html>
+    <body style="font-family:monospace;padding:10px;">
+    <h3>NEXPOS STORE</h3>
+    <hr>
+    <p>Receipt #${last.receipt}</p>
+    <div>${items}</div>
+    <hr>
+    <p>Total: ₱${last.total}</p>
+    </body>
+    </html>
+  `);
+
+  w.document.close();
+}
+
+/* INIT */
+renderCart();
+updateCash();
+
+</script>
+
+</body>
+</html>
